@@ -1,0 +1,47 @@
+name: Bug report
+description: Report something that isn't working as expected
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to file a bug. Please search existing issues
+        first to avoid duplicates.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear description of the bug, including what you expected instead.
+      placeholder: When I ..., I expected ..., but instead ...
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: The smallest set of steps that reliably triggers the issue.
+      placeholder: |
+        1. Run ...
+        2. Submit ...
+        3. See error ...
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Node version, and how you're running the project (local, Docker, deployed).
+      placeholder: |
+        - OS: macOS 14.5
+        - Node: 20.11.0
+        - Running: local dev
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs or screenshots
+      description: Paste any error output. This is automatically formatted as code.
+      render: shell
+    validations:
+      required: false

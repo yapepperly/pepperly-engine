@@ -1,0 +1,8 @@
+node_modules/
+data/
+drizzle/
+scratchpad/
+.jobs/
+package-lock.json
+*.tsbuildinfo
+*.local.json

@@ -1,0 +1,38 @@
+// Prisma schema — the ENGINE'S minimal view of the shared database. The engine
+// only ever patches reel status/metadata after a job finishes, so it models the
+// `reel` table alone. The API (pepperly-app/apps/api) owns the full schema AND
+// all migrations — never run `prisma migrate` here; only `prisma generate`.
+// Keep this model in sync with the API's `Reel`.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Video {
+  id             String   @id
+  ownerId        String   @map("owner_id")
+  kind           String   @default("walkthrough")
+  status         String   @default("queued")
+  url            String?
+  title          String?
+  durationSec    Float?   @map("duration_sec")
+  scenes         Int?
+  hasWalkthrough Boolean  @default(false) @map("has_walkthrough")
+  error          String?
+  meta           Json?
+  genSeconds        Float? @map("gen_seconds")
+  tokensInput       Int?   @map("tokens_input")
+  tokensCacheRead   Int?   @map("tokens_cache_read")
+  tokensCacheCreate Int?   @map("tokens_cache_create")
+  tokensOutput      Int?   @map("tokens_output")
+  tokensTotal       Int?   @map("tokens_total")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @default(now()) @map("updated_at")
+
+  @@map("video")
+}

@@ -1,0 +1,8 @@
+node_modules
+.jobs
+data
+.git
+*.mp4
+scratchpad
+.env
+.env.*

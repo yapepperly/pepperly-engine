@@ -1,0 +1,19 @@
+node_modules/
+data/
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+*.log
+.DS_Store
+.jobs/
+scratchpad/
+# local step-scripts for studio-test.js — may contain credentials, never commit
+*.local.json
+
+# Editor / AI-assistant tooling (local, auto-generated — not for the public repo)
+.contexts/
+.cursorrules
+.vscode/
+.github/copilot-instructions.md
+edit.filter

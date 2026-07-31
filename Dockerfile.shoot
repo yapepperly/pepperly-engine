@@ -1,0 +1,51 @@
+# WORKER image — runs the full film pipeline (scout → screenplay → shoot → edit)
+# inside one container. The shoot films a virtual framebuffer (Xvfb) driven by
+# xdotool and recorded by ffmpeg x11grab — no physical display. Scout + the
+# overlay renderer drive the SAME system Chromium headlessly (CHROMIUM_PATH), so
+# we don't also ship Playwright's bundled browser.
+#
+#   Production:  docker run … -e REDIS_URL -e CLAUDE_CODE_OAUTH_TOKEN pepperly-shoot
+#                (default CMD = the worker; scale by running more replicas)
+#   Shoot-only:  docker run … pepperly-shoot bash -c "node scripts/shoot-test.js <job>"
+FROM node:20-bookworm-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      chromium \
+      xvfb xdotool xclip x11-utils \
+      ffmpeg \
+      fonts-liberation fonts-noto-core fonts-noto-cjk fonts-noto-color-emoji \
+      dmz-cursor-theme \
+      ca-certificates procps \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Install the full dependency tree from the lockfile, reproducibly. --ignore-scripts
+# skips browser/binary downloads (Playwright's chromium, ffmpeg-static, Remotion's
+# chromium) — the film pipeline uses the system chromium + system ffmpeg instead.
+COPY package.json package-lock.json ./
+COPY prisma ./prisma
+# --legacy-peer-deps: the Claude Agent SDK declares a peer on @anthropic-ai/sdk
+# >=0.93 while the project pins ^0.39; the lockfile was resolved leniently, so
+# match that here (strict npm ci otherwise fails on the peer conflict).
+# --include=dev keeps the pinned prisma CLI available for the generate below
+# (the worker patches reel rows via @prisma/client — ungenerated, it crashes
+# at startup with "did you run prisma generate?").
+RUN npm ci --ignore-scripts --legacy-peer-deps --include=dev && npx prisma generate
+# Playwright's bundled ffmpeg is required by recordVideo (the studio shoot's
+# screencast recorder); the browser itself stays the system chromium above.
+RUN npx playwright install ffmpeg
+
+COPY src ./src
+COPY scripts ./scripts
+
+ENV CHROMIUM_PATH=/usr/bin/chromium \
+    FFMPEG_PATH=/usr/bin/ffmpeg \
+    SHOOT_DISPLAY=:99 \
+    XCURSOR_THEME=DMZ-White \
+    XCURSOR_SIZE=30 \
+    NODE_ENV=production
+
+# Default: run the worker (pulls jobs off Redis). REDIS_URL, the Claude auth token,
+# and storage env are provided at run time.
+CMD ["npm", "run", "worker"]
